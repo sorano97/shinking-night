@@ -15,6 +15,7 @@ alter table public.works enable row level security;
 
 -- 一般ユーザー(anon)は「承認済み」だけ読める。直接の書き込み・更新・削除は不可。
 grant select on public.works to anon;  -- 「自動付与」をオフにしている場合に必要
+drop policy if exists "read approved" on public.works;
 create policy "read approved" on public.works for select to anon using (is_approved);
 
 -- 管理用パスコード（ここを自分の値に変えてから実行すること）
