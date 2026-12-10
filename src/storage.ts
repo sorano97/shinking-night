@@ -1,4 +1,5 @@
 import seed from './data/seed.json'
+import { fetchApproved, sb } from './remote'
 import { Draft, emptyDraft, Work } from './types'
 
 const WORKS_KEY = 'shinking:works'
@@ -20,11 +21,12 @@ export const saveUserWorks = (w: Work[]) => localStorage.setItem(WORKS_KEY, JSON
 
 export const loadAllWorks = (): Work[] => [...(seed as Work[]), ...loadUserWorks()]
 
-/** 公開一覧に出す条件: isSeed || (isPublic && isApproved) */
-export const loadVisibleWorks = (): Work[] =>
-  loadAllWorks()
-    .filter((w) => w.isSeed || (w.isPublic && w.isApproved))
-    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+/** 公開一覧: 見本 + （Supabase接続時）承認済みの公開作品。未接続時は端末内の承認済み作品 */
+export async function loadVisibleWorks(): Promise<Work[]> {
+  const base = seed as Work[]
+  const others = sb ? await fetchApproved() : loadUserWorks().filter((w) => w.isPublic && w.isApproved)
+  return [...base, ...others].sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+}
 
 export const findWork = (id: string) => loadAllWorks().find((w) => w.id === id)
 

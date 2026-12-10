@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { toPng } from 'html-to-image'
+import { submitWork, withdrawWork } from '../remote'
 import { findWork, timeLabel, updateUserWork } from '../storage'
 
 export default function Takeaway() {
@@ -25,9 +26,15 @@ export default function Takeaway() {
     await navigator.clipboard.writeText(text)
     setMsg('コピーしました')
   }
-  const toggle = (v: boolean) => {
+  const toggle = async (v: boolean) => {
     setPublic(v)
     updateUserWork(id, { isPublic: v })
+    try {
+      if (v) await submitWork(w)
+      else await withdrawWork(id)
+    } catch {
+      setMsg('通信に失敗しました。もう一度スイッチを切り替えてください')
+    }
   }
 
   return (

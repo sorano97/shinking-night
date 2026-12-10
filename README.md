@@ -19,3 +19,10 @@ npm run build    # 本番ビルド
 S1 トップ / S2 一覧 / S3 閲覧 / S4 設定 / S5 問いかけ / S6 執筆 / S7 完成・最後の問い / S8 持ち帰り・公開
 
 公開一覧の表示条件: `isSeed || (isPublic && isApproved)`。公開は初期値オフ。最後の一行（actionNote）は公開されない。
+
+## Supabase で端末間の公開共有（任意）
+1. Supabase でプロジェクトを作成し、`supabase/schema.sql` の `CHANGE_ME` を管理パスコードに変えて SQL Editor で実行
+2. ローカル: `.env.example` を `.env` にコピーして URL と anon key を記入
+3. GitHub Pages: リポジトリの Settings → Secrets and variables → Actions → Variables に `VITE_SUPABASE_URL` と `VITE_SUPABASE_ANON_KEY` を登録し、Actions を再実行
+
+未設定の間は従来どおり localStorage だけで動作する。最後の一行（actionNote）はサーバーに送られない。

@@ -1,8 +1,11 @@
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { Work } from '../types'
 import { loadVisibleWorks, timeLabel } from '../storage'
 
 export default function List() {
-  const works = loadVisibleWorks()
+  const [works, setWorks] = useState<Work[]>([])
+  useEffect(() => { loadVisibleWorks().then(setWorks) }, [])
   return (
     <section>
       <h2>遺小説を読む</h2>

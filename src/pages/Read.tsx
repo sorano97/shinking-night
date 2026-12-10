@@ -1,11 +1,14 @@
+import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { findWork, timeLabel } from '../storage'
+import { Work } from '../types'
+import { loadVisibleWorks, timeLabel } from '../storage'
 
 export default function Read() {
   const { id } = useParams()
-  const w = id ? findWork(id) : undefined
-  const visible = w && (w.isSeed || (w.isPublic && w.isApproved))
-  if (!w || !visible) return <p>作品が見つかりません。<Link to="/read">一覧へ</Link></p>
+  const [w, setW] = useState<Work | undefined | null>(undefined)
+  useEffect(() => { loadVisibleWorks().then((l) => setW(l.find((x) => x.id === id) ?? null)) }, [id])
+  if (w === undefined) return <p className="meta">読み込み中…</p>
+  if (!w) return <p>作品が見つかりません。<Link to="/read">一覧へ</Link></p>
   return (
     <article className="novel">
       <h2>{w.title}</h2>
